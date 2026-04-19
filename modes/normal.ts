@@ -172,6 +172,11 @@ function applyLinewiseOperator(
 export function handleNormalMode(data: string, ctx: NormalModeContext): boolean {
   const { state } = ctx;
 
+  // Accumulate printable keys for display in the status bar
+  if (data.length === 1 && data.charCodeAt(0) >= 32) {
+    state.pendingKeys += data;
+  }
+
   // --- Pending register selection (after `"`) ---
   if (state.pendingRegister) {
     state.pendingRegister = false;

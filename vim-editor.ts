@@ -10,7 +10,7 @@ import {
   visibleWidth,
 } from "@mariozechner/pi-tui";
 import type { TUI, EditorOptions, EditorTheme, AutocompleteProvider } from "@mariozechner/pi-tui";
-import { createInitialState, modeDisplayName, type VimState } from "./state.js";
+import { createInitialState, modeDisplayName, resetOperatorState, type VimState } from "./state.js";
 import { handleNormalMode, type NormalModeContext } from "./modes/normal.js";
 import { handleInsertMode, type InsertModeContext } from "./modes/insert.js";
 import { handleReplaceMode, resetReplaceState, type ReplaceModeContext } from "./modes/replace.js";
@@ -147,8 +147,9 @@ export class VimEditor extends CustomEditor {
   }
 
   private handleNormal(data: string): void {
-    // Escape in normal mode → pass to super (abort agent, etc.)
+    // Escape in normal mode → cancel any pending command, then pass to super
     if (matchesKey(data, "escape")) {
+      resetOperatorState(this.vimState);
       super.handleInput(data);
       return;
     }
@@ -251,7 +252,8 @@ export class VimEditor extends CustomEditor {
       }
     } else {
       const modeName = modeDisplayName(this.vimState.mode);
-      const label = ` ${modeName} `;
+      const pendingKeys = this.vimState.mode === "normal" ? this.vimState.pendingKeys : "";
+      const label = pendingKeys ? ` ${pendingKeys} ${modeName} ` : ` ${modeName} `;
       if (visibleWidth(lines[last]!) >= label.length) {
         lines[last] =
           truncateToWidth(lines[last]!, width - label.length, "") + label;

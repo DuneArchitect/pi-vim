@@ -35,6 +35,8 @@ export interface VimState {
   pendingRegister: boolean;
   /** Whether we're replaying a dot-repeat (suppress recording) */
   isReplaying: boolean;
+  /** Accumulated printable key strokes in normal mode (shown in status bar) */
+  pendingKeys: string;
 }
 
 export function createInitialState(): VimState {
@@ -51,6 +53,7 @@ export function createInitialState(): VimState {
     pendingTextObjectPrefix: null,
     pendingRegister: false,
     isReplaying: false,
+    pendingKeys: "",
   };
 }
 
@@ -63,6 +66,7 @@ export function resetOperatorState(state: VimState): void {
   state.pendingTextObjectPrefix = null;
   state.pendingRegister = false;
   state.register = '"';
+  state.pendingKeys = "";
 }
 
 export function modeDisplayName(mode: VimMode): string {
